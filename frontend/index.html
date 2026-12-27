@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart IT Helpdesk & Ticketing System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm max-w-4xl w-full overflow-hidden grid grid-cols-1 md:grid-cols-2">
+
+      <!-- KOLOM KIRI: LOGIN & REGISTER ASLI -->
+      <div class="p-8 border-b md:border-b-0 md:border-r border-slate-200 flex flex-col justify-center">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg">IT</div>
+          <div>
+            <h1 class="text-xl font-bold text-slate-900">Smart IT Helpdesk</h1>
+            <p class="text-xs text-slate-500">RBAC • Auto SLA Engine • Audit Logs</p>
+          </div>
+        </div>
+
+        <!-- TAB SWITCH: MASUK / DAFTAR -->
+        <div class="flex gap-2 mb-5 bg-slate-100 p-1 rounded-lg">
+          <button type="button" id="tab-login" onclick="switchAuthTab('login')" class="flex-1 text-xs font-semibold py-2 rounded-md bg-white text-slate-900 shadow-sm">Masuk</button>
+          <button type="button" id="tab-register" onclick="switchAuthTab('register')" class="flex-1 text-xs font-semibold py-2 rounded-md text-slate-500">Daftar Akun</button>
+        </div>
+
+        <!-- FORM LOGIN -->
+        <form id="form-login" onsubmit="realLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+            <input id="login-email" type="email" required placeholder="nama@perusahaan.com" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+            <input id="login-password" type="password" required placeholder="••••••••" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm py-2.5 rounded-lg transition">Masuk</button>
+        </form>
+
+        <!-- FORM REGISTER -->
+        <form id="form-register" onsubmit="realRegister(event)" class="space-y-3 hidden">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap</label>
+            <input id="reg-name" type="text" required placeholder="Budi Santoso" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+            <input id="reg-email" type="email" required placeholder="budi@perusahaan.com" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+            <input id="reg-password" type="password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm py-2.5 rounded-lg transition">Buat Akun Baru</button>
+        </form>
+
+        <p id="login-error" class="text-xs text-red-600 mt-4 hidden"></p>
+      </div>
+
+      <!-- KOLOM KANAN: AKSES DEMO -->
+      <div class="p-8 bg-slate-50/70 flex flex-col justify-center">
+        <div class="mb-5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">Mode Recruiter</span>
+          <h2 class="text-base font-bold text-slate-900 mt-3">Coba Demo Instan</h2>
+          <p class="text-xs text-slate-500 mt-1">
+            Pilih peran untuk menjelajahi sistem menggunakan data simulasi (tanpa password):
+          </p>
+        </div>
+
+        <div class="space-y-3">
+          <button onclick="demoLogin('manager')" class="w-full bg-white flex items-center justify-between p-4 rounded-xl border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/50 transition text-left">
+            <div>
+              <div class="font-semibold text-slate-900 text-sm">IT Manager</div>
+              <div class="text-xs text-slate-500">Lihat statistik SLA, semua tiket & audit log</div>
+            </div>
+            <span class="text-xs font-medium bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded-full">Demo</span>
+          </button>
+
+          <button onclick="demoLogin('technician')" class="w-full bg-white flex items-center justify-between p-4 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 transition text-left">
+            <div>
+              <div class="font-semibold text-slate-900 text-sm">IT Support (Teknisi)</div>
+              <div class="text-xs text-slate-500">Tangani tiket, ubah status, edit & override prioritas</div>
+            </div>
+            <span class="text-xs font-medium bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full">Demo</span>
+          </button>
+
+          <button onclick="demoLogin('employee')" class="w-full bg-white flex items-center justify-between p-4 rounded-xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50/50 transition text-left">
+            <div>
+              <div class="font-semibold text-slate-900 text-sm">Karyawan</div>
+              <div class="text-xs text-slate-500">Buat tiket baru & pantau status laporan sendiri</div>
+            </div>
+            <span class="text-xs font-medium bg-amber-100 text-amber-700 px-2.5 py-1 rounded-full">Demo</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- APP VIEW (TOP NAVBAR) -->
+  <div id="app-view" class="hidden flex-col min-h-screen">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-sm">IT</div>
+          <span class="font-bold text-slate-900 hidden sm:inline">Smart IT Helpdesk</span>
+        </div>
+
+        <nav class="flex items-center gap-2 sm:gap-4 text-sm">
+          <button onclick="showSection('tickets')" id="nav-tickets" class="px-3 py-1.5 rounded-lg font-medium bg-indigo-50 text-indigo-700">Tiket</button>
+          <button onclick="showSection('create')" id="nav-create" class="px-3 py-1.5 rounded-lg font-medium text-slate-600 hover:bg-slate-100">+ Buat Tiket</button>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <div class="text-right hidden sm:block">
+            <div id="user-name" class="text-xs font-semibold text-slate-900"></div>
+            <div id="user-role" class="text-[11px] uppercase tracking-wider text-indigo-600 font-medium"></div>
+          </div>
+          <button onclick="logout()" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100">
+            Keluar
+        <nav class="flex items-center gap-2 sm:gap-4 text-sm">
+          <button onclick="showSection('tickets')" id="nav-tickets" class="px-3 py-1.5 rounded-lg font-medium bg-indigo-50 text-indigo-700">Tiket</button>
+          <button onclick="showSection('create')" id="nav-create" class="px-3 py-1.5 rounded-lg font-medium text-slate-600 hover:bg-slate-100">+ Buat Tiket</button>
+          <button onclick="showSection('users')" id="nav-users" class="hidden px-3 py-1.5 rounded-lg font-medium text-slate-600 hover:bg-slate-100">Kelola User</button>
+        </nav>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <!-- STATS (KHUSUS MANAGER) -->
+      <section id="stats-section" class="hidden grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="bg-white p-4 rounded-xl border border-slate-200">
+          <div class="text-xs text-slate-500">Total Tiket</div>
+          <div id="stat-total" class="text-2xl font-bold text-slate-900 mt-1">0</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200">
+          <div class="text-xs text-slate-500">Open</div>
+          <div id="stat-open" class="text-2xl font-bold text-blue-600 mt-1">0</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200">
+          <div class="text-xs text-slate-500">In Progress</div>
+          <div id="stat-progress" class="text-2xl font-bold text-amber-600 mt-1">0</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200">
+          <div class="text-xs text-slate-500">Resolved</div>
+          <div id="stat-resolved" class="text-2xl font-bold text-emerald-600 mt-1">0</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-red-200 bg-red-50/40">
+          <div class="text-xs text-red-600 font-medium">SLA Breached</div>
+          <div id="stat-breached" class="text-2xl font-bold text-red-600 mt-1">0</div>
+        </div>
+      </section>
+
+      <!-- DAFTAR TIKET -->
+      <section id="tickets-section" class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-bold text-slate-900">Antrean Tiket</h2>
+              <p class="text-xs text-slate-500">Menampilkan <span id="ticket-count" class="font-semibold text-slate-800">0</span> tiket • Klik Audit untuk riwayat lengkap</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="resetFilters()" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">Reset</button>
+              <button onclick="loadData()" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800">Refresh</button>
+            </div>
+          </div>
+
+          <!-- BAR FILTER & SEARCH -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+            <input id="f-search" oninput="applyFilters()" placeholder="Cari kode atau judul..." class="border border-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 lg:col-span-2" />
+            <select id="f-status" onchange="applyFilters()" class="border border-slate-200 rounded-lg px-3 py-2 text-xs bg-white">
+              <option value="">Semua Status</option>
+              <option value="Open">Open</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+            <select id="f-priority" onchange="applyFilters()" class="border border-slate-200 rounded-lg px-3 py-2 text-xs bg-white">
+              <option value="">Semua Prioritas</option>
+              <option value="Critical">Critical</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+            <select id="f-category" onchange="applyFilters()" class="border border-slate-200 rounded-lg px-3 py-2 text-xs bg-white">
+              <option value="">Semua Kategori</option>
+              <option value="Software">Software</option>
+              <option value="Hardware">Hardware</option>
+              <option value="Network">Network</option>
+              <option value="Access">Access</option>
+            </select>
+            <select id="f-sort" onchange="applyFilters()" class="border border-slate-200 rounded-lg px-3 py-2 text-xs bg-white">
+              <option value="sla">Urut: SLA Terdekat</option>
+              <option value="priority">Urut: Prioritas Tertinggi</option>
+              <option value="newest">Urut: Terbaru</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-xs text-slate-500 uppercase">
+              <tr>
+                <th class="px-5 py-3">Kode</th>
+                <th class="px-5 py-3">Masalah</th>
+                <th class="px-5 py-3">Prioritas</th>
+                <th class="px-5 py-3">Status</th>
+                <th class="px-5 py-3">Batas SLA</th>
+                <th class="px-5 py-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tickets-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- FORM BUAT TIKET -->
+      <section id="create-section" class="hidden max-w-2xl bg-white border border-slate-200 rounded-xl p-6">
+        <h2 class="font-bold text-lg text-slate-900 mb-1">Buat Tiket Baru</h2>
+        <p class="text-xs text-slate-500 mb-5">Prioritas, kategori, dan batas SLA dihitung otomatis oleh sistem.</p>
+
+        <form onsubmit="submitTicket(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Masalah</label>
+            <input id="t-title" required placeholder="Contoh: Server absensi down total" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi Lengkap</label>
+            <textarea id="t-desc" required rows="3" placeholder="Jelaskan kronologi dan dampaknya..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Dampak (Impact)</label>
+              <select id="t-impact" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                <option value="individual">Individu (1 orang)</option>
+                <option value="department">Departemen / Tim</option>
+                <option value="company">Seluruh Perusahaan</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Urgensi</label>
+              <select id="t-urgency" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+          </div>
+          <div class="pt-2 flex gap-2">
+            <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm px-5 py-2 rounded-lg">Kirim Tiket</button>
+            <button type="button" onclick="showSection('tickets')" class="border border-slate-200 hover:bg-slate-50 text-sm px-4 py-2 rounded-lg">Batal</button>
+          </div>
+        </form>
+      </section>
+      <!-- KELOLA USER (KHUSUS MANAGER) -->
+      <section id="users-section" class="hidden bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+          <div>
+            <h2 class="font-bold text-slate-900">Kelola User & Jabatan</h2>
+            <p class="text-xs text-slate-500">Ubah role akun untuk mengatur hak akses (RBAC)</p>
+          </div>
+          <button onclick="loadUsers()" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800">Refresh</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-xs text-slate-500 uppercase">
+              <tr>
+                <th class="px-5 py-3">Nama</th>
+                <th class="px-5 py-3">Email</th>
+                <th class="px-5 py-3">Jabatan Saat Ini</th>
+                <th class="px-5 py-3 text-right">Ubah Jabatan</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL AUDIT LOG -->
+  <div id="audit-modal" class="hidden fixed inset-0 bg-slate-900/40 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-slate-900" id="audit-title">Audit Log Tiket</h3>
+        <button onclick="closeAudit()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <div id="audit-list" class="space-y-3 max-h-80 overflow-y-auto text-sm"></div>
+    </div>
+  </div>
+
+  <script>
+    const API = "https://smart-it-helpdesk-fandief.vercel.app";
+    let token = localStorage.getItem("helpdesk_token");
+    let currentUser = JSON.parse(localStorage.getItem("helpdesk_user") || "null");
+    let allTickets = [];
+
+    const priorityRank = { Critical: 4, High: 3, Medium: 2, Low: 1 };
+
+    const badgePriority = {
+      Critical: "bg-red-100 text-red-700",
+      High: "bg-orange-100 text-orange-700",
+      Medium: "bg-amber-100 text-amber-700",
+      Low: "bg-slate-100 text-slate-700",
+    };
+
+    const badgeStatus = {
+      Open: "bg-blue-100 text-blue-700",
+      "In Progress": "bg-amber-100 text-amber-700",
+      Resolved: "bg-emerald-100 text-emerald-700",
+      Closed: "bg-slate-200 text-slate-700",
+    };
+
+    function headers() {
+      return {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      };
+    }
+
+    function switchAuthTab(tab) {
+      document.getElementById("login-error").classList.add("hidden");
+      const isLogin = tab === "login";
+      document.getElementById("form-login").classList.toggle("hidden", !isLogin);
+      document.getElementById("form-register").classList.toggle("hidden", isLogin);
+      document.getElementById("tab-login").className = isLogin
+        ? "flex-1 text-xs font-semibold py-2 rounded-md bg-white text-slate-900 shadow-sm"
+        : "flex-1 text-xs font-semibold py-2 rounded-md text-slate-500";
+      document.getElementById("tab-register").className = !isLogin
+        ? "flex-1 text-xs font-semibold py-2 rounded-md bg-white text-slate-900 shadow-sm"
+        : "flex-1 text-xs font-semibold py-2 rounded-md text-slate-500";
+    }
+
+    async function realRegister(e) {
+      e.preventDefault();
+      const errEl = document.getElementById("login-error");
+      errEl.classList.add("hidden");
+      const payload = {
+        name: document.getElementById("reg-name").value.trim(),
+        email: document.getElementById("reg-email").value.trim(),
+        password: document.getElementById("reg-password").value,
+      };
+      try {
+        const res = await fetch(`${API}/api/auth/register`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Gagal membuat akun");
+        token = data.access_token;
+        currentUser = data.user;
+        localStorage.setItem("helpdesk_token", token);
+        localStorage.setItem("helpdesk_user", JSON.stringify(currentUser));
+        initApp();
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    async function realLogin(e) {
+      e.preventDefault();
+      const errEl = document.getElementById("login-error");
+      errEl.classList.add("hidden");
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+
+      try {
+        const res = await fetch(`${API}/api/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Email atau password salah");
+        token = data.access_token;
+        currentUser = data.user;
+        localStorage.setItem("helpdesk_token", token);
+        localStorage.setItem("helpdesk_user", JSON.stringify(currentUser));
+        initApp();
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    async function demoLogin(role) {
+      const errEl = document.getElementById("login-error");
+      errEl.classList.add("hidden");
+      try {
+        const res = await fetch(`${API}/api/auth/demo/${role}`, { method: "POST" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Gagal login");
+        token = data.access_token;
+        currentUser = data.user;
+        localStorage.setItem("helpdesk_token", token);
+        localStorage.setItem("helpdesk_user", JSON.stringify(currentUser));
+        initApp();
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem("helpdesk_token");
+      localStorage.removeItem("helpdesk_user");
+      token = null;
+      currentUser = null;
+      document.getElementById("app-view").classList.add("hidden");
+      document.getElementById("login-view").classList.remove("hidden");
+    }
+
+    function showSection(name) {
+      document.getElementById("tickets-section").classList.toggle("hidden", name !== "tickets");
+      document.getElementById("create-section").classList.toggle("hidden", name !== "create");
+      document.getElementById("users-section").classList.toggle("hidden", name !== "users");
+
+      const active = "px-3 py-1.5 rounded-lg font-medium bg-indigo-50 text-indigo-700";
+      const idle = "px-3 py-1.5 rounded-lg font-medium text-slate-600 hover:bg-slate-100";
+      document.getElementById("nav-tickets").className = name === "tickets" ? active : idle;
+      document.getElementById("nav-create").className = name === "create" ? active : idle;
+
+      const navUsers = document.getElementById("nav-users");
+      if (currentUser && currentUser.role === "manager") {
+        navUsers.className = name === "users" ? active : idle;
+      } else {
+        navUsers.className = "hidden";
+      }
+
+      if (name === "users") loadUsers();
+    }
+
+    async function initApp() {
+      document.getElementById("login-view").classList.add("hidden");
+      document.getElementById("app-view").classList.remove("hidden");
+      document.getElementById("app-view").classList.add("flex");
+      document.getElementById("user-name").textContent = currentUser.name;
+      document.getElementById("user-role").textContent = currentUser.role;
+      showSection("tickets");
+      await loadData();
+    }
+    async function loadUsers() {
+      const tbody = document.getElementById("users-tbody");
+      const res = await fetch(`${API}/api/users`, { headers: headers() });
+      if (!res.ok) {
+        tbody.innerHTML = `<tr><td colspan="4" class="px-5 py-6 text-center text-red-500">Gagal memuat daftar user.</td></tr>`;
+        return;
+      }
+      const users = await res.json();
+      tbody.innerHTML = users.map(u => {
+        const isSelf = u.id === currentUser.id;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-5 py-3 font-medium text-slate-900">${u.name} ${isSelf ? '<span class="text-[10px] bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded ml-1">Anda</span>' : ''}</td>
+            <td class="px-5 py-3 text-slate-600 text-xs">${u.email}</td>
+            <td class="px-5 py-3">
+              <span class="text-xs font-semibold uppercase px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">${u.role}</span>
+            </td>
+            <td class="px-5 py-3 text-right">
+              <select onchange="changeUserRole(${u.id}, this.value)" ${isSelf ? "disabled" : ""} class="border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs bg-white disabled:opacity-50">
+                <option value="employee" ${u.role === "employee" ? "selected" : ""}>Employee (Karyawan)</option>
+                <option value="technician" ${u.role === "technician" ? "selected" : ""}>Technician (IT Support)</option>
+                <option value="manager" ${u.role === "manager" ? "selected" : ""}>Manager (IT Manager)</option>
+              </select>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+    async function changeUserRole(userId, newRole) {
+      const res = await fetch(`${API}/api/users/${userId}/role`, {
+        method: "PATCH",
+        headers: headers(),
+        body: JSON.stringify({ role: newRole }),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        alert(err.detail || "Gagal mengubah jabatan");
+      }
+      await loadUsers();
+    }
+
+    async function loadData() {
+      const statsSection = document.getElementById("stats-section");
+      if (currentUser.role === "manager") {
+        const res = await fetch(`${API}/api/dashboard/stats`, { headers: headers() });
+        if (res.ok) {
+          const s = await res.json();
+          document.getElementById("stat-total").textContent = s.total_tickets;
+          document.getElementById("stat-open").textContent = s.open;
+          document.getElementById("stat-progress").textContent = s.in_progress;
+          document.getElementById("stat-resolved").textContent = s.resolved;
+          document.getElementById("stat-breached").textContent = s.breached_sla;
+          statsSection.classList.remove("hidden");
+        }
+      } else {
+        statsSection.classList.add("hidden");
+      }
+
+      const res = await fetch(`${API}/api/tickets`, { headers: headers() });
+      allTickets = await res.json();
+      applyFilters();
+    }
+
+    function resetFilters() {
+      document.getElementById("f-search").value = "";
+      document.getElementById("f-status").value = "";
+      document.getElementById("f-priority").value = "";
+      document.getElementById("f-category").value = "";
+      document.getElementById("f-sort").value = "sla";
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const q = document.getElementById("f-search").value.trim().toLowerCase();
+      const status = document.getElementById("f-status").value;
+      const priority = document.getElementById("f-priority").value;
+      const category = document.getElementById("f-category").value;
+      const sortBy = document.getElementById("f-sort").value;
+
+      let filtered = allTickets.filter(t => {
+        const matchQ = !q ||
+          t.ticket_code.toLowerCase().includes(q) ||
+          t.title.toLowerCase().includes(q) ||
+          t.category.toLowerCase().includes(q);
+        const matchStatus = !status || t.status === status;
+        const matchPriority = !priority || t.priority === priority;
+        const matchCategory = !category || t.category === category;
+        return matchQ && matchStatus && matchPriority && matchCategory;
+      });
+
+      if (sortBy === "priority") {
+        filtered.sort((a, b) => (priorityRank[b.priority] || 0) - (priorityRank[a.priority] || 0));
+      } else if (sortBy === "newest") {
+        filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      } else {
+        filtered.sort((a, b) => new Date(a.sla_deadline) - new Date(b.sla_deadline));
+      }
+
+      renderTickets(filtered);
+    }
+
+    function renderTickets(tickets) {
+      document.getElementById("ticket-count").textContent = tickets.length;
+      const tbody = document.getElementById("tickets-tbody");
+      tbody.innerHTML = "";
+
+      if (!tickets.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-5 py-8 text-center text-slate-400">Tidak ada tiket yang cocok dengan filter.</td></tr>`;
+        return;
+      }
+
+      const canManage = currentUser.role === "technician" || currentUser.role === "manager";
+      tickets.forEach(t => {
+        const deadline = new Date(t.sla_deadline);
+        const breached = t.status !== "Resolved" && deadline < new Date();
+        const safeTitle = (t.title || "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+        const safeDesc = (t.description || "").replace(/'/g, "\\'").replace(/"/g, "&quot;").replace(/\n/g, " ");
+
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50";
+        tr.innerHTML = `
+          <td class="px-5 py-3 font-mono text-xs font-semibold text-slate-700">${t.ticket_code}</td>
+          <td class="px-5 py-3">
+            <div class="font-medium text-slate-900">${t.title}</div>
+            <div class="text-xs text-slate-500">${t.category} • ${t.impact} / ${t.urgency}</div>
+          </td>
+          <td class="px-5 py-3"><span class="text-xs font-semibold px-2.5 py-1 rounded-full ${badgePriority[t.priority] || ''}">${t.priority}</span></td>
+          <td class="px-5 py-3"><span class="text-xs font-semibold px-2.5 py-1 rounded-full ${badgeStatus[t.status] || ''}">${t.status}</span></td>
+          <td class="px-5 py-3 text-xs ${breached ? 'text-red-600 font-semibold' : 'text-slate-600'}">
+            ${deadline.toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
+            ${breached ? " (Breached)" : ""}
+          </td>
+          <td class="px-5 py-3 text-right space-x-1 whitespace-nowrap">
+            ${canManage && t.status === "Open" ? `<button onclick="changeStatus(${t.id}, 'In Progress')" class="text-xs px-2.5 py-1 rounded bg-amber-50 text-amber-700 hover:bg-amber-100">Proses</button>` : ""}
+            ${canManage && t.status !== "Resolved" ? `<button onclick="changeStatus(${t.id}, 'Resolved')" class="text-xs px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100">Selesai</button>` : ""}
+            ${canManage ? `<button onclick="overridePriority(${t.id}, '${t.priority}')" class="text-xs px-2.5 py-1 rounded border border-indigo-200 text-indigo-700 hover:bg-indigo-50">Prioritas</button>` : ""}
+            ${canManage ? `<button onclick="editTicket(${t.id}, '${safeTitle}', '${safeDesc}')" class="text-xs px-2.5 py-1 rounded border border-slate-200 hover:bg-slate-100">Edit</button>` : ""}
+            ${canManage ? `<button onclick="deleteTicket(${t.id}, '${t.ticket_code}')" class="text-xs px-2.5 py-1 rounded bg-red-50 text-red-700 hover:bg-red-100">Hapus</button>` : ""}
+            <button onclick="openAudit(${t.id}, '${t.ticket_code}')" class="text-xs px-2.5 py-1 rounded border border-slate-200 hover:bg-slate-100">Audit</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function submitTicket(e) {
+      e.preventDefault();
+      const payload = {
+        title: document.getElementById("t-title").value,
+        description: document.getElementById("t-desc").value,
+        impact: document.getElementById("t-impact").value,
+        urgency: document.getElementById("t-urgency").value,
+      };
+      const res = await fetch(`${API}/api/tickets`, {
+        method: "POST",
+        headers: headers(),
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        e.target.reset();
+        showSection("tickets");
+        await loadData();
+      }
+    }
+
+    async function changeStatus(id, status) {
+      await fetch(`${API}/api/tickets/${id}/status`, {
+        method: "PATCH",
+        headers: headers(),
+        body: JSON.stringify({ status }),
+      });
+      await loadData();
+    }
+
+    async function overridePriority(id, currentPrio) {
+      const next = prompt(`Ubah prioritas (saat ini: ${currentPrio})\nKetik: Critical, High, Medium, atau Low`, currentPrio);
+      if (!next || !["Critical", "High", "Medium", "Low"].includes(next)) return;
+      const reason = prompt("Alasan perubahan prioritas (akan dicatat di Audit Log):");
+      if (!reason) return;
+      await fetch(`${API}/api/tickets/${id}/priority`, {
+        method: "PATCH",
+        headers: headers(),
+        body: JSON.stringify({ priority: next, reason }),
+      });
+      await loadData();
+    }
+
+    async function editTicket(id, oldTitle, oldDesc) {
+      const title = prompt("Ubah judul masalah:", oldTitle);
+      if (!title) return;
+      const description = prompt("Ubah deskripsi masalah:", oldDesc);
+      if (!description) return;
+      await fetch(`${API}/api/tickets/${id}`, {
+        method: "PUT",
+        headers: headers(),
+        body: JSON.stringify({ title, description }),
+      });
+      await loadData();
+    }
+
+    async function deleteTicket(id, code) {
+      if (!confirm(`Yakin ingin menghapus tiket ${code}?`)) return;
+      await fetch(`${API}/api/tickets/${id}`, {
+        method: "DELETE",
+        headers: headers(),
+      });
+      await loadData();
+    }
+
+    async function openAudit(id, code) {
+      document.getElementById("audit-title").textContent = `Audit Log — ${code}`;
+      const res = await fetch(`${API}/api/tickets/${id}/audit-logs`, { headers: headers() });
+      const logs = await res.json();
+      const list = document.getElementById("audit-list");
+      list.innerHTML = logs.map(l => `
+        <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+          <div class="flex justify-between text-xs text-slate-500 mb-1">
+            <span class="font-semibold text-indigo-700">${l.action}</span>
+            <span>${new Date(l.created_at).toLocaleString("id-ID")}</span>
+          </div>
+          <div class="text-slate-800">${l.old_value ? `${l.old_value} → ` : ""}<strong>${l.new_value || ""}</strong></div>
+          <div class="text-xs text-slate-500 mt-1">${l.note || ""}</div>
+        </div>
+      `).join("") || `<p class="text-slate-400">Belum ada riwayat audit.</p>`;
+      document.getElementById("audit-modal").classList.remove("hidden");
+    }
+
+    function closeAudit() {
+      document.getElementById("audit-modal").classList.add("hidden");
+    }
+
+    if (token && currentUser) initApp();
+  </script>
+</body>
+</html>
